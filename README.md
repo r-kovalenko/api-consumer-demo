@@ -2,7 +2,8 @@
 
 Typed v1 customer, summary, contact-preview and preferences clients. Tests demonstrate
 v1 success and explicit failures for the v2 rename, removed endpoint, required channel
-and revision type change. The consumer MCP server and migrated v2 clients are planned.
+and revision type change. Separate [opt-in v2 examples](docs/migration-v2.md) demonstrate
+the explicit adaptations while preserving those failures. The consumer MCP server is planned.
 
 Part of [API Contract Copilot](https://github.com/r-kovalenko/api-contract-copilot). Features and tasks are tracked in the shared GitHub Project and this repository's issues.
 
