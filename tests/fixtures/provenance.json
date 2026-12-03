@@ -3,5 +3,5 @@
   "source": "https://github.com/r-kovalenko/api-provider-demo/blob/9be368e44ba5eaf8e02adb42c7f94268118a21d4/docs/migration-cases.json",
   "canonical_sha256": "a8b9715707840304368ddc7ce892c64a9866d5e4513616f81d2c251116142eae",
   "status": "Provider PRs #23 and #24 are unmerged; revalidate after merge.",
-  "consumer_scope": "V1 call sites only. Migrated v2 examples remain consumer #8."
+  "consumer_scope": "Original v1 call sites and separate opt-in v2 examples share this unchanged provider snapshot."
 }

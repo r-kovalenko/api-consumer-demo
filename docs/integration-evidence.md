@@ -53,5 +53,5 @@ raw HTTP content or configuration in a public API or logs.
 
 This small demo client assumes bounded synthetic provider responses. It is not a
 general-purpose untrusted URL fetcher or production resilience layer. It does not
-send real contact messages, perform migrations, or expose MCP tools. Consumer #8
-will add explicit v2 adaptations while retaining these v1 incompatibility fixtures.
+send real contact messages, perform migrations, or expose MCP tools. Separate
+[explicit v2 adaptations](migration-v2.md) retain these v1 incompatibility fixtures.
