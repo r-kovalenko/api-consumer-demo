@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "customer-name-rename",
+      "source": "docs/migration-v2.md#customer-name-rename",
+      "method": "get",
+      "path": "/customers/{customer_id}",
+      "compatibility": "breaking",
+      "contracts": {
+        "v1": {
+          "file": "contracts/v1.json",
+          "version": "1.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}/get",
+          "present": true
+        },
+        "v2": {
+          "file": "contracts/v2.json",
+          "version": "2.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}/get",
+          "present": true
+        }
+      },
+      "examples": [
+        {
+          "version": "v1",
+          "url": "/v1/customers/1",
+          "status": 200,
+          "response": {
+            "id": 1,
+            "name": "Demo Customer"
+          }
+        },
+        {
+          "version": "v2",
+          "url": "/v2/customers/1",
+          "status": 200,
+          "response": {
+            "id": 1,
+            "full_name": "Demo Customer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "customer-summary-removal",
+      "source": "docs/migration-v2.md#customer-summary-removal",
+      "method": "get",
+      "path": "/customers/{customer_id}/summary",
+      "compatibility": "breaking",
+      "contracts": {
+        "v1": {
+          "file": "contracts/v1.json",
+          "version": "1.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1summary/get",
+          "present": true
+        },
+        "v2": {
+          "file": "contracts/v2.json",
+          "version": "2.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1summary/get",
+          "present": false
+        }
+      },
+      "examples": [
+        {
+          "version": "v1",
+          "url": "/v1/customers/1/summary",
+          "status": 200,
+          "response": {
+            "customer_id": 1,
+            "summary": "Synthetic customer summary"
+          }
+        },
+        {
+          "version": "v2",
+          "url": "/v2/customers/1/summary",
+          "status": 404,
+          "response": {
+            "detail": "Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact-channel-required",
+      "source": "docs/migration-v2.md#contact-channel-required",
+      "method": "post",
+      "path": "/customers/{customer_id}/contact-preview",
+      "compatibility": "breaking",
+      "contracts": {
+        "v1": {
+          "file": "contracts/v1.json",
+          "version": "1.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1contact-preview/post",
+          "present": true
+        },
+        "v2": {
+          "file": "contracts/v2.json",
+          "version": "2.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1contact-preview/post",
+          "present": true
+        }
+      },
+      "examples": [
+        {
+          "version": "v1",
+          "url": "/v1/customers/1/contact-preview",
+          "status": 200,
+          "response": {
+            "customer_id": 1,
+            "channel": "email",
+            "delivered": false
+          },
+          "body": {}
+        },
+        {
+          "version": "v2",
+          "url": "/v2/customers/1/contact-preview",
+          "status": 422,
+          "body": {},
+          "error_location": [
+            "body",
+            "channel"
+          ]
+        },
+        {
+          "version": "v2",
+          "url": "/v2/customers/1/contact-preview",
+          "status": 200,
+          "response": {
+            "customer_id": 1,
+            "channel": "email",
+            "delivered": false
+          },
+          "body": {
+            "channel": "email"
+          }
+        }
+      ]
+    },
+    {
+      "id": "preference-revision-type",
+      "source": "docs/migration-v2.md#preference-revision-type",
+      "method": "get",
+      "path": "/customers/{customer_id}/preferences",
+      "compatibility": "breaking",
+      "contracts": {
+        "v1": {
+          "file": "contracts/v1.json",
+          "version": "1.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1preferences/get",
+          "present": true
+        },
+        "v2": {
+          "file": "contracts/v2.json",
+          "version": "2.0.0",
+          "pointer": "/paths/~1customers~1{customer_id}~1preferences/get",
+          "present": true
+        }
+      },
+      "examples": [
+        {
+          "version": "v1",
+          "url": "/v1/customers/1/preferences",
+          "status": 200,
+          "response": {
+            "revision": 1
+          }
+        },
+        {
+          "version": "v2",
+          "url": "/v2/customers/1/preferences",
+          "status": 200,
+          "response": {
+            "revision": "rev-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capabilities-addition",
+      "source": "docs/migration-v2.md#capabilities-addition",
+      "method": "get",
+      "path": "/capabilities",
+      "compatibility": "compatible_addition",
+      "contracts": {
+        "v1": {
+          "file": "contracts/v1.json",
+          "version": "1.0.0",
+          "pointer": "/paths/~1capabilities/get",
+          "present": false
+        },
+        "v2": {
+          "file": "contracts/v2.json",
+          "version": "2.0.0",
+          "pointer": "/paths/~1capabilities/get",
+          "present": true
+        }
+      },
+      "examples": [
+        {
+          "version": "v1",
+          "url": "/v1/capabilities",
+          "status": 404,
+          "response": {
+            "detail": "Not Found"
+          }
+        },
+        {
+          "version": "v2",
+          "url": "/v2/capabilities",
+          "status": 200,
+          "response": {
+            "channels": [
+              "email",
+              "sms"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
