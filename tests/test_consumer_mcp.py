@@ -347,9 +347,15 @@ def test_real_consumer_call_sites():
     } <= paths
 
 
-@pytest.mark.parametrize("query", ["", " ", "x\ny", "x\x00y", "x" * 201])
+@pytest.mark.parametrize("query", ["", " ", "x\ny", "x\x00y", "x" * 201, "\ud800"])
 def test_invalid_queries(checkout, query):
     assert call(checkout, "search_code", query=query).structured_content == {
+        "error": {"code": "invalid_arguments"}
+    }
+
+
+def test_invalid_unicode_path(checkout):
+    assert call(checkout, "get_file", path="app/\ud800.py").structured_content == {
         "error": {"code": "invalid_arguments"}
     }
 

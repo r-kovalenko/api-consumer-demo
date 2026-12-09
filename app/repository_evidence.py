@@ -33,7 +33,7 @@ def relative_path(value: str) -> str:
         "\\" in value
         or ":" in value
         or any(part in {"", ".", ".."} or part.endswith((".", " ")) for part in value.split("/"))
-        or any(ord(char) < 32 or ord(char) == 127 for char in value)
+        or any(ord(char) < 32 or ord(char) == 127 or 0xD800 <= ord(char) <= 0xDFFF for char in value)
     ):
         raise ValueError("Use a repository-relative POSIX path")
     return value
@@ -53,7 +53,9 @@ class SearchInput(StrictModel):
     @field_validator("query")
     @classmethod
     def single_line(cls, value):
-        if not value.strip() or any(ord(char) < 32 or ord(char) == 127 for char in value):
+        if not value.strip() or any(
+            ord(char) < 32 or ord(char) == 127 or 0xD800 <= ord(char) <= 0xDFFF for char in value
+        ):
             raise ValueError("Use a nonempty single-line literal")
         return value
 
