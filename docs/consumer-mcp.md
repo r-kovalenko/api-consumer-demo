@@ -1,15 +1,15 @@
 # Consumer MCP source evidence
 
-`app.mcp_server.create_server()` defines two read-only Python MCP SDK operations.
+`app.mcp_server.create_server()` defines three read-only Python MCP SDK operations.
 The default repository ID is `consumer`, bound to this checkout by trusted host
 configuration. Requests cannot provide a repository root, executable, URL or glob.
-Transport/startup packaging and `list_dependencies` remain task #10; this checkpoint
-does not expose a network endpoint or start an MCP process in the HTTP container.
+Local stdio is the supported transport; no network MCP endpoint is exposed.
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `search_code` | `repository`, literal `query`; optional relative `scope` and `limit` (1–100, default 50) | Exact source hits, hashes, line/column references, truncation and scan counts |
 | `get_file` | `repository`, relative `path`; optional `start_line` and `end_line` (inclusive, default 1–200) | At most 200 lines, total line count, raw file SHA-256 and truncation |
+| `list_dependencies` | `repository`; optional `group` (`runtime` or `dev`, default `runtime`) | Declared requirements, sorted locked names/versions/markers, and source hashes |
 
 Discovery includes strict input/output schemas and read-only annotations. Successful
 responses contain `data` in both `structuredContent` and JSON text content. Failures
@@ -85,3 +85,69 @@ code, comments and instruction-like text remain data and never authorize executi
 Empty files return zero lines. Searches can succeed with zero hits; results truncated
 by the requested hit limit are explicitly marked. Clients must preserve failures,
 skipped-file counts and truncation as evidence gaps rather than fabricate coverage.
+
+## Dependency metadata
+
+The metadata operation reads only `pyproject.toml` and the selected
+`requirements-runtime.txt` or `requirements-dev.txt`. It does not execute setup
+code, call pip, read installed distributions, resolve dependencies, fetch URLs or
+evaluate environment markers. Runtime declarations come from `project.dependencies`;
+dev includes those plus `project.optional-dependencies.dev`.
+
+Results preserve raw declared requirements and normalized lock names, exact versions
+and marker expressions. They describe checked-in metadata, not the active environment
+or a proof that declared constraints and locks agree. Hashes cover the exact source
+bytes. Direct URL requirements, editable installs, include/index directives, wildcard
+or unpinned lock entries, duplicate normalized lock names and malformed TOML are
+rejected as `invalid_metadata`, without echoing their contents. Dynamic dependencies
+are unsupported. Comments and blank lock lines are ignored. The current unhashed
+pip-compile lock format is supported; hash continuations are rejected explicitly.
+
+Metadata shares the regular-file, link, size, identity and deadline checks used by
+source reads, but only these three fixed metadata paths get a `.toml`/`.txt` exception.
+`get_file` cannot use this exception. Limits are 200 declarations and 500 lock entries;
+missing/unreadable files, oversized files, deadline expiry and result limits use the
+existing error codes. No partial dependency inventory is returned.
+
+## Run local stdio and packaged artifacts
+
+From the checkout, configure an MCP client to launch `python -m app.mcp_server`.
+After `python -m pip install .`, `consumer-mcp` works from any directory. The wheel
+bundles a build-time snapshot of `app/*.py`, `pyproject.toml` and both lockfiles under
+its own evidence directory. It never scans unrelated installed packages. Source paths
+remain repository-relative; rebuild the artifact to refresh its snapshot.
+
+The process waits for the client's initialization handshake. Standard output is
+reserved for newline-delimited MCP messages; diagnostics use stderr. Never allocate
+a TTY. Run the synthetic client to initialize, discover all tools, compare search
+and file hashes, read both dependency groups, test rejected inputs and close stdin:
+
+```sh
+python scripts/smoke_consumer_mcp.py
+python -m pytest tests/test_dependencies.py tests/test_mcp_transport.py -q
+```
+
+Container workflow:
+
+```sh
+docker compose build consumer-mcp
+docker compose run --rm --no-deps -T consumer-mcp
+# Or run a complete synthetic client against the built image:
+docker build -t api-consumer-demo .
+python scripts/smoke_consumer_mcp.py --image api-consumer-demo
+```
+
+For a stdio client use command `docker`, arguments
+`compose run --rm --no-deps -T consumer-mcp`, and this checkout as its working directory.
+Compose disables networking, publishes no ports, runs as UID 10001, drops capabilities,
+uses a read-only filesystem and caps CPU, memory and process count. No credentials
+or host directories are mounted. The image's default command remains the HTTP demo.
+
+Cold initialization/request timeout in the smoke client is 30 seconds, overall session
+60 seconds, with a 90-second CI process limit. EOF closes the server; the SDK owns
+subprocess cleanup, and the Docker smoke client force-removes only its uniquely named
+container in a finally block. Compose has a five-second stop grace period. Invalid
+UTF-8 or frames over 16 KiB close stdio before parsing. Clients own idle-process
+termination; the cooperative filesystem limits above still apply. Tests cover EOF,
+invalid frames and malformed metadata. CI tests both the installed wheel outside the
+checkout and the container with networking disabled before image publication.

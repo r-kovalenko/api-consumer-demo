@@ -47,7 +47,7 @@ cryptography==51.0.1
     # via
     #   -c requirements-runtime.txt
     #   pyjwt
-fastapi==0.165.1
+fastapi==0.165.2
     # via
     #   -c requirements-runtime.txt
     #   api-consumer-demo (pyproject.toml)
@@ -102,8 +102,11 @@ opentelemetry-api==1.45.2
     #   -c requirements-runtime.txt
     #   fastapi
     #   mcp
-packaging==26.3
-    # via pytest
+packaging==26.4
+    # via
+    #   -c requirements-runtime.txt
+    #   api-consumer-demo (pyproject.toml)
+    #   pytest
 pluggy==1.6.0
     # via
     #   pytest
