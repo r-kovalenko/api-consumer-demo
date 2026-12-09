@@ -3,7 +3,9 @@
 Typed v1 customer, summary, contact-preview and preferences clients. Tests demonstrate
 v1 success and explicit failures for the v2 rename, removed endpoint, required channel
 and revision type change. Separate [opt-in v2 examples](docs/migration-v2.md) demonstrate
-the explicit adaptations while preserving those failures. The consumer MCP server is planned.
+the explicit adaptations while preserving those failures. Read-only [consumer MCP
+source evidence](docs/consumer-mcp.md) provides bounded exact search and file reads
+through the Python SDK. Dependency metadata and process transport remain task #10.
 
 Part of [API Contract Copilot](https://github.com/r-kovalenko/api-contract-copilot). Features and tasks are tracked in the shared GitHub Project and this repository's issues.
 
@@ -28,7 +30,8 @@ The integration entry point is `app/client.py`. Inject an `httpx.Client` configu
 
 See [integration evidence](docs/integration-evidence.md) for all named call sites,
 the compatibility matrix, pinned provider examples, failure handling and exact-search
-commands. The fixture dependency currently references unmerged provider PRs #23/#24.
+commands. The fixture snapshot is revalidated against merged provider revision
+`f208832582e6ecb74fdfe7cf3410bec3e22cfb2c`; its canonical content is unchanged.
 
 ## CI and delivery
 

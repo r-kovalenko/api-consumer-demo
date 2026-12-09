@@ -1,7 +1,7 @@
 {
-  "provider_commit": "9be368e44ba5eaf8e02adb42c7f94268118a21d4",
-  "source": "https://github.com/r-kovalenko/api-provider-demo/blob/9be368e44ba5eaf8e02adb42c7f94268118a21d4/docs/migration-cases.json",
+  "provider_commit": "f208832582e6ecb74fdfe7cf3410bec3e22cfb2c",
+  "source": "https://github.com/r-kovalenko/api-provider-demo/blob/f208832582e6ecb74fdfe7cf3410bec3e22cfb2c/docs/migration-cases.json",
   "canonical_sha256": "a8b9715707840304368ddc7ce892c64a9866d5e4513616f81d2c251116142eae",
-  "status": "Provider PRs #23 and #24 are unmerged; revalidate after merge.",
+  "status": "Revalidated against merged provider main on 2026-12-08; fixture content is unchanged.",
   "consumer_scope": "Original v1 call sites and separate opt-in v2 examples share this unchanged provider snapshot."
 }
