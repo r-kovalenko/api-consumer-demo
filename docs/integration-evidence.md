@@ -39,10 +39,9 @@ Tests run the actual client functions through `httpx.MockTransport` against the
 [copied provider cases](../tests/fixtures/provider-migration-cases.json). Their
 [provenance](../tests/fixtures/provenance.json) records the exact provider commit,
 source URL and canonical JSON SHA-256 (independent of checkout line endings).
-The source is provider PR #24, based on PR #23; both were unmerged when this
-checkpoint was prepared. Revalidate the snapshot against the final merged provider
-revision before treating this dependency as complete. CI never fetches mutable
-provider main or requires a running provider.
+The snapshot was revalidated against merged provider revision
+`f208832582e6ecb74fdfe7cf3410bec3e22cfb2c` on 2026-12-08; its canonical content is
+unchanged. CI never fetches mutable provider main or requires a running provider.
 
 The tests assert exact method/path/body, valid v1 results, deliberate v2 failures,
 malformed JSON/schema, 404/422/503, redirects and timeouts. Positive integer IDs are
@@ -53,5 +52,6 @@ raw HTTP content or configuration in a public API or logs.
 
 This small demo client assumes bounded synthetic provider responses. It is not a
 general-purpose untrusted URL fetcher or production resilience layer. It does not
-send real contact messages, perform migrations, or expose MCP tools. Separate
+send real contact messages or perform migrations. Read-only [MCP evidence](consumer-mcp.md)
+now exposes source search/file operations through the SDK. Separate
 [explicit v2 adaptations](migration-v2.md) retain these v1 incompatibility fixtures.
