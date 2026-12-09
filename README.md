@@ -5,7 +5,9 @@ v1 success and explicit failures for the v2 rename, removed endpoint, required c
 and revision type change. Separate [opt-in v2 examples](docs/migration-v2.md) demonstrate
 the explicit adaptations while preserving those failures. Read-only [consumer MCP
 source evidence](docs/consumer-mcp.md) provides bounded exact search and file reads
-through the Python SDK. Dependency metadata and process transport remain task #10.
+and declared/locked dependency metadata through a runnable local stdio server.
+The wheel includes a bounded source snapshot; Docker Compose runs the MCP service
+without networking or host mounts. See the linked guide for startup and smoke tests.
 
 Part of [API Contract Copilot](https://github.com/r-kovalenko/api-contract-copilot). Features and tasks are tracked in the shared GitHub Project and this repository's issues.
 

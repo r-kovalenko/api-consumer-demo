@@ -48,7 +48,7 @@ def test_protocol_search_and_file_evidence_agree(checkout):
     async def scenario():
         async with connected(checkout) as client:
             tools = {t.name: t for t in (await client.list_tools()).tools}
-            assert set(tools) == {"search_code", "get_file"}
+            assert set(tools) == {"search_code", "get_file", "list_dependencies"}
             for tool in tools.values():
                 assert tool.input_schema["additionalProperties"] is False
                 assert tool.annotations.read_only_hint and not tool.annotations.open_world_hint
@@ -121,7 +121,11 @@ def test_protocol_unknown_repository_operation_and_extra_inputs(checkout):
     async def scenario():
         async with connected(checkout) as client:
             for name in mcp.TOOLS:
-                args = {"query": "name"} if name == "search_code" else {"path": "app/client.py"}
+                args = {
+                    "search_code": {"query": "name"},
+                    "get_file": {"path": "app/client.py"},
+                    "list_dependencies": {},
+                }[name]
                 result = await client.call_tool(name, {"repository": "unknown", **args})
                 assert result.structured_content == {"error": {"code": "unknown_repository"}}
                 result = await client.call_tool(

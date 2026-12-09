@@ -148,13 +148,17 @@ def safe_path(root: Path, relative: str) -> Path:
 
 
 def read_source(root: Path, path: Path, deadline: float) -> tuple[str, str]:
+    return read_text(root, path, deadline, EXTENSIONS)
+
+
+def read_text(root: Path, path: Path, deadline: float, extensions: set[str]) -> tuple[str, str]:
     check_deadline(deadline)
     safe_path(root, path.relative_to(root).as_posix())
     info = path.lstat()
     if (
         not stat.S_ISREG(info.st_mode)
         or info.st_nlink != 1
-        or path.suffix.lower() not in EXTENSIONS
+        or path.suffix.lower() not in extensions
     ):
         raise EvidenceError("path_not_allowed")
     if info.st_size > MAX_FILE_BYTES:
